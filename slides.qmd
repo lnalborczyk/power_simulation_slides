@@ -1,7 +1,7 @@
 ---
 title: "An introduction to a priori power analysis through simulation"
 author: <h2>Ladislas Nalborczyk</h2>
-institute: <h3>LPL (CNRS) · Aix-Marseille Univ (currently visiting Duke University)</h3>
+institute: <h3>Aix Marseille Univ, CNRS, LPL (currently visiting Duke University)</h3>
 from: markdown+emoji
 format:
   revealjs:
@@ -204,7 +204,7 @@ A sample size is only meaningful **relative to a particular set of assumptions a
 
 ## Step 1 · Simulate one experiment
 
-For two independent groups, let $X\sim\mathcal N(0,1)$ and $Y\sim\mathcal N(d,1)$.
+For two independent groups, let $X\sim\mathcal N(0, 1)$ and $Y\sim\mathcal N(d, 1)$.
 
 ```{r}
 #| label: function-simulate-p
@@ -725,7 +725,7 @@ rope_results$decision <- classify_rope(rope_results$lower, rope_results$upper)
 ```
 
 ::: {.takeaway}
-The code above simulates **three distinct underlying effects**. Each may produce different probabilities of equivalence, non-equivalence and an inconclusive result.
+The code above simulates **three distinct underlying effects**. Each may produce different probabilities of equivalence, non-equivalence, and an inconclusive result.
 :::
 
 ## What does the decision procedure achieve?
@@ -859,8 +859,8 @@ A trustworthy simulation-based power analysis is a **small, reproducible study a
 #| include: false
 
 slides_url <- paste0(
-    "https://github.com/lnalborczyk/",
-    "IMSB2026/tree/main/slides"
+    "https://lnalborczyk.github.io/",
+    "slides/power_simulation/"
     )
 
 qrcode::generate_svg(
@@ -897,7 +897,7 @@ qrcode::generate_svg(
 
 [{{< fa brands bluesky >}} Bluesky](https://bsky.app/profile/lnalborczyk.bsky.social){.contact-link}
 
-[{{< fa globe >}} Personal website](https://lnalborczyk.github.io){.contact-link}
+[{{< fa globe >}} Website](https://lnalborczyk.github.io){.contact-link}
 
 :::
 
