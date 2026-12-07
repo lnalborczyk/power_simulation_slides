@@ -81,11 +81,11 @@ Even when a real effect exists, a **low-powered study is unlikely to detect it r
 
 ## Power is a probability under an assumed model
 
-In null-hypothesis significance testing (NHST), **statistical power** is the probability of rejecting the null hypothesis $\mathcal{H}_{0}$ when a specified alternative data-generating model $\mathcal{M}$ is true.
+In null-hypothesis significance testing (NHST), **statistical power** is the probability of rejecting the null hypothesis $\mathcal{H}_{0}$ when a specified alternative data-generating model/hypothesis $\mathcal{H}_{1}$ is true.
 
 $$
 \operatorname{Power}(n, \theta)
-= \Pr\!\left(\text{reject } \mathcal{H}_{0} \mid n, \theta, \mathcal{M}\right).
+= \Pr\!\left(\text{reject } \mathcal{H}_{0} \mid n, \theta, \mathcal{H}_{1} \right).
 $$
 
 . . .
@@ -235,10 +235,6 @@ Here, **`n` is the number of participants per group** and `d` is the population 
 simulate_p(n = 36, d = 0.5)
 ```
 
-::: {.takeaway}
-One simulated $p$-value is one possible outcome, not an estimate of power.
-:::
-
 ## Step 2 · Repeat the experiment
 
 ```{r}
@@ -262,7 +258,7 @@ Note: The Monte Carlo standard error quantifies **numerical uncertainty in the s
 
 ## Sanity check · Compare with analytical power
 
-This simple design also has an analytical benchmark. A simulation implementation should reproduce it to within **Monte Carlo error**.
+This simple design also has an analytical benchmark. A simulation implementation should reproduce it within **Monte Carlo error**.
 
 ```{r}
 #| label: check-analytical-power
@@ -631,7 +627,7 @@ simulate_factorial <- function (n, beta12, sigma = 1) {
     
     stopifnot(n %% 4 == 0)
     design <- expand.grid(x1 = c(0, 1), x2 = c(0, 1) )
-    design <- design[rep(seq_len(nrow(design)), each = n / 4), ]
+    design <- design[rep(seq_len(nrow(design) ), each = n / 4), ]
     mu <- 10 + 0.3 * design$x1 - 0.5 * design$x2 +
     beta12 * design$x1 * design$x2
     design$y <- rnorm(n, mean = mu, sd = sigma)
@@ -644,16 +640,15 @@ simulate_factorial <- function (n, beta12, sigma = 1) {
 ```{r}
 #| label: example-factorial
 #| echo: true
-#| output: false
 example_data <- simulate_factorial(n = 80, beta12 = 1.1)
-head(example_data, 4)
+head(x = example_data, n = 5)
 ```
 
 Here, $n=80$ means **20 observations per cell**.
 
-## Posterior inference, without a costly MCMC loop
+## Posterior inference (without costly MCMCs)
 
-For a transparent teaching example, assume $\sigma=1$ is **known** and use independent normal priors on the regression coefficients. With a normal likelihood, the posterior is available analytically.
+We assume $\sigma=1$ is **known** and use independent normal priors on the regression coefficients. With a normal likelihood, the posterior is available analytically.
 
 ```{r}
 #| label: posterior-function
@@ -665,9 +660,7 @@ posterior_ci <- function (dat, sigma = 1) {
     prior_mean <- c(10, 0, 0, 0)
     prior_prec <- diag(1 / c(25, 4, 4, 4)^2)
     post_cov <- solve(crossprod(X) / sigma^2 + prior_prec)
-    post_mean <- post_cov %*% (
-        crossprod(X, dat$y) / sigma^2 + prior_prec %*% prior_mean
-        )
+    post_mean <- post_cov %*% (crossprod(X, dat$y) / sigma^2 + prior_prec %*% prior_mean)
     k <- which(colnames(X) == "x1:x2")
     c(lower = as.numeric(post_mean[k] - 1.96 * sqrt(post_cov[k, k]) ),
     upper = as.numeric(post_mean[k] + 1.96 * sqrt(post_cov[k, k]) ) )
@@ -675,7 +668,7 @@ posterior_ci <- function (dat, sigma = 1) {
     }
 ```
 
-<span class="small-note">Priors: intercept $\mathcal N(10,25^2)$; slopes $\mathcal N(0,4^2)$. The Gaussian 95% equal-tailed credible interval coincides with the 95% highest-density interval. For unknown $\sigma$ or hierarchical designs, fit the full Bayesian model instead.</span>
+<span class="small-note">Priors: intercept $\mathcal N(10,25^2)$; slopes $\mathcal N(0,4^2)$. For unknown $\sigma$ or hierarchical designs, fit the full Bayesian model instead (for instance using `brms`).</span>
 
 ## Classify each posterior interval
 
@@ -835,7 +828,7 @@ precision_data %>%
 3. **Analysis:** exact estimator/model intended for the real data.
 4. **Criterion:** explicit formula for declaring a successful study.
 5. **Grid:** sample sizes and plausible parameter settings explored.
-6. **Simulation quality:** repetitions, Monte Carlo error, seed, code and diagnostics.
+6. **Simulation quality:** repetitions, Monte Carlo error, seed, code, and diagnostics.
 :::
 
 ::: {.takeaway}
